@@ -509,7 +509,10 @@ export async function onboard(opts: OnboardOptions): Promise<void> {
       s.start("Validating API key...");
       try {
         if (llm.provider === "claude") {
-          const res = await fetch("https://api.anthropic.com/v1/messages", {
+          const endpoint = llm.baseURL
+            ? `${llm.baseURL.replace(/\/$/, "")}/messages`
+            : "https://api.anthropic.com/v1/messages";
+          const res = await fetch(endpoint, {
             method: "POST",
             headers: {
               "x-api-key": llm.apiKey,
@@ -530,7 +533,10 @@ export async function onboard(opts: OnboardOptions): Promise<void> {
             s.stop(pc.yellow("Could not validate API key — continuing anyway"));
           }
         } else {
-          const res = await fetch("https://api.openai.com/v1/models", {
+          const endpoint = llm.baseURL
+            ? `${llm.baseURL.replace(/\/$/, "")}/models`
+            : "https://api.openai.com/v1/models";
+          const res = await fetch(endpoint, {
             headers: { Authorization: `Bearer ${llm.apiKey}` },
           });
           if (res.ok) {

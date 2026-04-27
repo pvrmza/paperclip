@@ -39,5 +39,25 @@ export async function promptLlm(): Promise<LlmConfig | undefined> {
     process.exit(0);
   }
 
-  return { provider, apiKey };
+  const baseURLInput = await p.text({
+    message: "Base URL (optional — leave blank to use the default endpoint)",
+    placeholder: "https://openrouter.ai/api/v1",
+    validate: (val) => {
+      if (!val) return undefined;
+      try {
+        new URL(val);
+      } catch {
+        return "Must be a valid URL";
+      }
+    },
+  });
+
+  if (p.isCancel(baseURLInput)) {
+    p.cancel("Setup cancelled.");
+    process.exit(0);
+  }
+
+  const baseURL = baseURLInput && baseURLInput.trim() ? baseURLInput.trim() : undefined;
+
+  return { provider, apiKey, ...(baseURL ? { baseURL } : {}) };
 }

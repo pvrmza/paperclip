@@ -2,7 +2,7 @@ import type { AdapterModel } from "./types.js";
 import { models as codexFallbackModels } from "@paperclipai/adapter-codex-local";
 import { readConfigFile } from "../config-file.js";
 
-const OPENAI_MODELS_ENDPOINT = "https://api.openai.com/v1/models";
+const OPENAI_MODELS_ENDPOINT_DEFAULT = "https://api.openai.com/v1/models";
 const OPENAI_MODELS_TIMEOUT_MS = 5000;
 const OPENAI_MODELS_CACHE_TTL_MS = 60_000;
 
@@ -31,21 +31,25 @@ function mergedWithFallback(models: AdapterModel[]): AdapterModel[] {
   ]).sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true, sensitivity: "base" }));
 }
 
-function resolveOpenAiApiKey(): string | null {
+function resolveOpenAiConfig(): { apiKey: string; endpoint: string } | null {
   const envKey = process.env.OPENAI_API_KEY?.trim();
-  if (envKey) return envKey;
+  if (envKey) return { apiKey: envKey, endpoint: OPENAI_MODELS_ENDPOINT_DEFAULT };
 
   const config = readConfigFile();
   if (config?.llm?.provider !== "openai") return null;
   const configKey = config.llm.apiKey?.trim();
-  return configKey && configKey.length > 0 ? configKey : null;
+  if (!configKey) return null;
+  const endpoint = config.llm.baseURL
+    ? `${config.llm.baseURL.replace(/\/$/, "")}/models`
+    : OPENAI_MODELS_ENDPOINT_DEFAULT;
+  return { apiKey: configKey, endpoint };
 }
 
-async function fetchOpenAiModels(apiKey: string): Promise<AdapterModel[]> {
+async function fetchOpenAiModels(apiKey: string, endpoint: string): Promise<AdapterModel[]> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), OPENAI_MODELS_TIMEOUT_MS);
   try {
-    const response = await fetch(OPENAI_MODELS_ENDPOINT, {
+    const response = await fetch(endpoint, {
       headers: {
         Authorization: `Bearer ${apiKey}`,
       },
@@ -72,17 +76,18 @@ async function fetchOpenAiModels(apiKey: string): Promise<AdapterModel[]> {
 
 async function loadCodexModels(options?: { forceRefresh?: boolean }): Promise<AdapterModel[]> {
   const forceRefresh = options?.forceRefresh === true;
-  const apiKey = resolveOpenAiApiKey();
+  const resolved = resolveOpenAiConfig();
   const fallback = dedupeModels(codexFallbackModels);
-  if (!apiKey) return fallback;
+  if (!resolved) return fallback;
 
+  const { apiKey, endpoint } = resolved;
   const now = Date.now();
   const keyFingerprint = fingerprint(apiKey);
   if (!forceRefresh && cached && cached.keyFingerprint === keyFingerprint && cached.expiresAt > now) {
     return cached.models;
   }
 
-  const fetched = await fetchOpenAiModels(apiKey);
+  const fetched = await fetchOpenAiModels(apiKey, endpoint);
   if (fetched.length > 0) {
     const merged = mergedWithFallback(fetched);
     cached = {

@@ -20,7 +20,10 @@ export async function llmCheck(config: PaperclipConfig): Promise<CheckResult> {
 
   try {
     if (config.llm.provider === "claude") {
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
+      const endpoint = config.llm.baseURL
+        ? `${config.llm.baseURL.replace(/\/$/, "")}/messages`
+        : "https://api.anthropic.com/v1/messages";
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: {
           "x-api-key": config.llm.apiKey,
@@ -51,7 +54,10 @@ export async function llmCheck(config: PaperclipConfig): Promise<CheckResult> {
         message: `Claude API returned status ${res.status}`,
       };
     } else {
-      const res = await fetch("https://api.openai.com/v1/models", {
+      const endpoint = config.llm.baseURL
+        ? `${config.llm.baseURL.replace(/\/$/, "")}/models`
+        : "https://api.openai.com/v1/models";
+      const res = await fetch(endpoint, {
         headers: { Authorization: `Bearer ${config.llm.apiKey}` },
       });
       if (res.ok) {
