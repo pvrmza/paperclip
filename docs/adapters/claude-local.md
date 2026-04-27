@@ -55,6 +55,12 @@ pnpm paperclipai agent local-cli claudecoder --company-id <company-id>
 
 This installs Paperclip skills in `~/.claude/skills`, creates an agent API key, and prints shell exports to run as that agent.
 
+## Providers and API Keys
+
+By default the adapter uses Claude Code's subscription auth (logged-in session). Set `ANTHROPIC_API_KEY` in the `env` field to switch to API key auth. To run via AWS Bedrock, set `CLAUDE_CODE_USE_BEDROCK=1` (and the standard AWS credential env vars).
+
+Any environment variable the Claude Code CLI honors can be set in `adapterConfig.env`. See [Providers and API Keys](/adapters/providers) for the full reference and examples.
+
 ## Environment Test
 
 Use the "Test Environment" button in the UI to validate the adapter config. It checks:

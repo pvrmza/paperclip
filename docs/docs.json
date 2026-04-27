@@ -96,6 +96,7 @@
             "group": "Agent Adapters",
             "pages": [
               "adapters/overview",
+              "adapters/providers",
               "adapters/claude-local",
               "adapters/codex-local",
               "adapters/process",

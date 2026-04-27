@@ -61,6 +61,12 @@ If `instructionsFilePath` is configured, Paperclip reads that file and prepends 
 
 This is separate from any workspace-level instruction discovery that Codex itself performs in the run `cwd`. Paperclip does not disable Codex-native repo instruction files, so a repo-local `AGENTS.md` may still be loaded by Codex in addition to the Paperclip-managed agent instructions.
 
+## Providers and API Keys
+
+By default the adapter uses Codex subscription (logged-in) auth. Set `OPENAI_API_KEY` in the `env` field to switch to API key auth. To route through an OpenAI-compatible proxy or OpenRouter, set `OPENAI_BASE_URL` or `OPENROUTER_API_KEY` accordingly.
+
+See [Providers and API Keys](/adapters/providers) for the full reference and examples.
+
 ## Environment Test
 
 The environment test checks:

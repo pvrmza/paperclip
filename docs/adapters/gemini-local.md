@@ -35,6 +35,12 @@ If resume fails with an unknown session error, the adapter automatically retries
 
 The adapter symlinks Paperclip skills into the Gemini global skills directory (`~/.gemini/skills`). Existing user skills are not overwritten.
 
+## Providers and API Keys
+
+By default the adapter uses local Gemini CLI authentication. Set `GEMINI_API_KEY` or `GOOGLE_API_KEY` in the `env` field to switch to API key auth.
+
+See [Providers and API Keys](/adapters/providers) for the full reference.
+
 ## Environment Test
 
 Use the "Test Environment" button in the UI to validate the adapter config. It checks:
